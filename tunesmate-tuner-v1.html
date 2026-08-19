@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tunesmate Tuner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#1b1613;
+  --panel:#241d17;
+  --card:#2c241c;
+  --paper:#f2e9d8;
+  --paper-dim:#b9ac93;
+  --amber:#d9a441;
+  --brick:#b2452f;
+  --sage:#5c7a6a;
+  --hair:#4a3f32;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--paper);}
+body{
+  font-family:'Work Sans',sans-serif;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% -10%, rgba(217,164,65,0.10), transparent),
+    var(--bg);
+}
+
+.wrap{max-width:840px;margin:0 auto;padding:40px 20px 80px;}
+
+.frame-banner{
+  background:rgba(178,69,47,0.14);
+  border:1px solid var(--brick);
+  border-radius:10px;
+  padding:12px 14px;
+  font-size:12.5px;
+  color:var(--paper);
+  margin-bottom:22px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.banner-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  background:var(--brick);
+  color:var(--paper);
+  border:none;
+  border-radius:999px;
+  padding:7px 14px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.banner-btn:hover{background:#c65038;}
+
+/* ---------- header ---------- */
+.masthead{text-align:center;margin-bottom:34px;}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.22em;
+  color:var(--sage);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+h1{
+  font-family:'Fraunces',serif;
+  font-weight:700;
+  font-size:clamp(38px,7vw,64px);
+  letter-spacing:-0.01em;
+  margin:0;
+  color:var(--paper);
+}
+h1 span{color:var(--amber); font-style:italic; font-weight:600;}
+.tagline{
+  font-size:14px;
+  color:var(--paper-dim);
+  margin-top:10px;
+  font-style:italic;
+}
+
+/* ---------- dial ---------- */
+.dial-shell{
+  background:var(--panel);
+  border:1px solid var(--hair);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:28px;
+}
+.dial-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.18em;
+  color:var(--paper-dim);
+  text-transform:uppercase;
+  margin-bottom:10px;
+  padding-left:4px;
+}
+.dial-strip{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:4px;
+  scrollbar-width:thin;
+}
+.dial-strip::-webkit-scrollbar{height:5px;}
+.dial-strip::-webkit-scrollbar-thumb{background:var(--hair);border-radius:4px;}
+
+.freq-btn{
+  flex:0 0 auto;
+  background:transparent;
+  border:1px solid var(--hair);
+  border-radius:10px;
+  padding:10px 14px;
+  cursor:pointer;
+  text-align:left;
+  min-width:104px;
+  transition:border-color .15s, background .15s;
+}
+.freq-btn:hover{border-color:var(--amber);}
+.freq-btn.active{
+  background:rgba(217,164,65,0.12);
+  border-color:var(--amber);
+}
+.freq-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:15px;
+  color:var(--amber);
+  display:block;
+}
+.freq-name{
+  font-size:11px;
+  color:var(--paper-dim);
+  display:block;
+  margin-top:3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:96px;
+}
+.freq-btn.active .freq-name{color:var(--paper);}
+
+/* ---------- tune-in ---------- */
+.tune-stage{
+  text-align:center;
+  padding:70px 20px;
+  border:1px dashed var(--hair);
+  border-radius:16px;
+  background:var(--panel);
+}
+.tune-stage p{color:var(--paper-dim); font-size:14px; max-width:420px; margin:14px auto 26px;}
+.big-btn{
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  font-size:13px;
+  background:var(--brick);
+  color:var(--paper);
+  border:none;
+  border-radius:999px;
+  padding:15px 34px;
+  cursor:pointer;
+  transition:transform .12s, background .15s;
+}
+.big-btn:hover{background:#c65038; transform:translateY(-1px);}
+.big-btn:disabled{opacity:.55; cursor:default; transform:none;}
+
+.key-row{max-width:360px; margin:0 auto 26px;}
+.key-input{
+  width:100%;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  background:var(--card);
+  border:1px solid var(--hair);
+  border-radius:8px;
+  padding:11px 13px;
+  color:var(--paper);
+  outline:none;
+}
+.key-input:focus{border-color:var(--amber);}
+.key-input::placeholder{color:var(--paper-dim);}
+.key-note{
+  font-size:10.5px;
+  color:var(--paper-dim);
+  margin-top:7px;
+  line-height:1.4;
+}
+.key-error{color:var(--brick); font-size:11.5px; margin-top:8px; display:none;}
+.key-error.show{display:block;}
+
+.needle-dial{
+  width:180px; height:90px; margin:0 auto 18px;
+  position:relative;
+  overflow:hidden;
+}
+.needle-arc{
+  width:180px;height:180px;border-radius:50%;
+  border:2px solid var(--hair);
+  border-bottom-color:transparent;
+  border-left-color:transparent;
+  position:absolute; top:0; left:0;
+}
+.needle{
+  width:2px; height:70px;
+  background:var(--brick);
+  position:absolute;
+  left:89px; bottom:0;
+  transform-origin:bottom center;
+  animation:sweep 1.4s ease-in-out infinite;
+}
+@keyframes sweep{
+  0%{transform:rotate(-40deg);}
+  50%{transform:rotate(40deg);}
+  100%{transform:rotate(-40deg);}
+}
+.static-txt{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--sage);
+  letter-spacing:.1em;
+}
+
+/* ---------- results ---------- */
+.station-header{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin:36px 0 14px;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--hair);
+}
+.station-header h2{
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-weight:600;
+  font-size:22px;
+  color:var(--brick);
+  margin:0;
+}
+.station-freq{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--sage);
+}
+
+.track{
+  display:grid;
+  grid-template-columns:52px 1fr;
+  gap:16px;
+  padding:16px 4px;
+  border-bottom:1px solid var(--hair);
+}
+.track:last-child{border-bottom:none;}
+.track-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--paper-dim);
+  padding-top:3px;
+}
+.track-title{
+  font-family:'Fraunces',serif;
+  font-size:19px;
+  font-weight:600;
+  color:var(--paper);
+}
+.track-title em{color:var(--amber); font-style:italic; font-weight:500;}
+.track-blurb{
+  font-size:13.5px;
+  color:var(--paper-dim);
+  margin-top:6px;
+  line-height:1.5;
+  max-width:60ch;
+}
+.links{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;}
+.pill{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-decoration:none;
+  color:var(--paper);
+  border:1px solid var(--hair);
+  border-radius:999px;
+  padding:5px 11px;
+  transition:border-color .15s, color .15s;
+}
+.pill:hover{border-color:var(--amber); color:var(--amber);}
+
+.play-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--bg);
+  background:var(--amber);
+  border:1px solid var(--amber);
+  border-radius:999px;
+  padding:5px 13px;
+  cursor:pointer;
+  transition:background .15s, color .15s;
+}
+.play-btn:hover{background:#e8b95a;}
+.play-btn.playing{
+  background:transparent;
+  color:var(--sage);
+  border-color:var(--sage);
+}
+
+.player-slot{margin-top:12px; border-radius:10px; overflow:hidden; background:#000;}
+.player-slot iframe{display:block; border:0;}
+
+.footer-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-top:36px;
+  padding-top:18px;
+  border-top:1px solid var(--hair);
+  flex-wrap:wrap;
+}
+.source-note{
+  font-size:11.5px;
+  color:var(--paper-dim);
+}
+.source-note a{color:var(--sage);}
+.retune-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  background:transparent;
+  color:var(--amber);
+  border:1px solid var(--hair);
+  border-radius:999px;
+  padding:9px 18px;
+  cursor:pointer;
+}
+.retune-btn:hover{border-color:var(--amber);}
+
+.error-box{
+  text-align:center;
+  padding:50px 20px;
+  border:1px dashed var(--brick);
+  border-radius:16px;
+  background:var(--panel);
+}
+.error-box p{color:var(--paper-dim); font-size:13px; margin:10px 0 20px;}
+
+.hidden{display:none !important;}
+
+@media (max-width:520px){
+  .track{grid-template-columns:32px 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="frameBanner" class="frame-banner hidden">
+    Playback needs this page open on its own — the in-chat preview blocks embedded YouTube players.
+    <button id="openStandaloneBtn" class="banner-btn">Open in new tab</button>
+  </div>
+
+  <div class="masthead">
+    <div class="eyebrow">On air &middot; on demand</div>
+    <h1>Tune<span>smate</span></h1>
+    <div class="tagline">the Daily Eighties Flashback, dialed in live from the Tunesmate blog</div>
+  </div>
+
+  <div id="dialShell" class="dial-shell hidden">
+    <div class="dial-label">Frequency</div>
+    <div id="dialStrip" class="dial-strip"></div>
+  </div>
+
+  <div id="tuneStage" class="tune-stage">
+    <div class="static-txt">88.1 &nbsp;·&nbsp; FM &nbsp;·&nbsp; DAILY EIGHTIES FLASHBACK</div>
+    <p>Scan Tunesmate's Daily Eighties Flashback posts and turn them into a listenable set of 80s tracks.</p>
+    <div class="key-row">
+      <input id="apiKeyInput" class="key-input" type="password" placeholder="sk-ant-... (your Anthropic API key)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="key-note">Used only in your browser for this request, never stored or sent anywhere else.</div>
+    </div>
+    <button id="tuneBtn" class="big-btn">Tune In</button>
+  </div>
+
+  <div id="loadingStage" class="tune-stage hidden">
+    <div class="needle-dial">
+      <div class="needle-arc"></div>
+      <div class="needle"></div>
+    </div>
+    <div id="loadingTxt" class="static-txt">searching the dial&hellip;</div>
+  </div>
+
+  <div id="errorStage" class="error-box hidden">
+    <div class="static-txt" style="color:var(--brick);">&mdash;&mdash;&mdash; static &mdash;&mdash;&mdash;</div>
+    <p id="errorMsg">Lost the signal. The blog didn't come through cleanly.</p>
+    <button id="retryBtn" class="big-btn">Retune</button>
+  </div>
+
+  <div id="results" class="hidden"></div>
+
+  <div id="footerBar" class="footer-bar hidden">
+    <div class="source-note">Live-tuned from <a href="https://www.tunesmate.com/blog/" target="_blank" rel="noopener">tunesmate.com</a> &middot; tap Play to hear each track via YouTube &middot; picks &amp; blurbs assembled by AI, worth a fact-check</div>
+    <button id="retuneBtn" class="retune-btn">Retune station</button>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You extract structured song data from the music blog tunesmate.com for a playlist app.
+
+Use web search to find CURRENT "Daily Eighties Flashback" posts on tunesmate.com — its recurring segment that spotlights one 1980s song per post. Only use this segment; ignore every other segment on the blog (Birthday of the Week, Monthly Mixtape, etc.).
+
+Search a few different angles to surface a good variety, e.g. "site:tunesmate.com Daily Eighties Flashback", "tunesmate.com Daily Eighties Flashback", "tunesmate.com blog tag daily-eighties-flashback".
+
+For each distinct Daily Eighties Flashback post you find that names a specific song and artist, produce one item. Skip posts that don't clearly name a song+artist, and skip anything that isn't actually this segment.
+
+Respond with ONLY a raw JSON array — your entire reply must start with the character [ and end with the character ], nothing before it and nothing after it. No preamble like "Here is the JSON", no explanation, no markdown code fences. 8 to 10 items total. Each item must have exactly these fields:
+{"segment": "Daily Eighties Flashback", "artist": "artist name", "song": "song title", "blurb": "one short sentence in your own words about why it's on the blog, not a quote", "url": "the tunesmate.com post URL if you have it, else empty string"}`;
+
+let allItems = [];
+let activeSegment = "All";
+
+const tuneStage = document.getElementById('tuneStage');
+const loadingStage = document.getElementById('loadingStage');
+const errorStage = document.getElementById('errorStage');
+const errorMsg = document.getElementById('errorMsg');
+const resultsEl = document.getElementById('results');
+const footerBar = document.getElementById('footerBar');
+const dialShell = document.getElementById('dialShell');
+const dialStrip = document.getElementById('dialStrip');
+const loadingTxt = document.getElementById('loadingTxt');
+
+const loadingLines = ["searching the dial…", "picking up a signal…", "cueing the next track…", "reading the liner notes…"];
+let loadingInterval;
+
+function showStage(name){
+  tuneStage.classList.add('hidden');
+  loadingStage.classList.add('hidden');
+  errorStage.classList.add('hidden');
+  if(name==='tune') tuneStage.classList.remove('hidden');
+  if(name==='loading') loadingStage.classList.remove('hidden');
+  if(name==='error') errorStage.classList.remove('hidden');
+}
+
+function searchUrl(kind, artist, song){
+  const q = encodeURIComponent(artist + " " + song);
+  if(kind==='spotify') return "https://open.spotify.com/search/" + q;
+  if(kind==='youtube') return "https://www.youtube.com/results?search_query=" + q;
+  if(kind==='apple') return "https://music.apple.com/search?term=" + q;
+  return "#";
+}
+
+function sanitizeKey(raw){
+  return raw
+    .normalize('NFKC')
+    .replace(/[\u2010-\u2015]/g, '-')      // en/em dashes -> hyphen
+    .replace(/[\u2018\u2019]/g, "'")        // curly single quotes
+    .replace(/[\u201C\u201D]/g, '"')        // curly double quotes
+    .replace(/[\u00A0\u200B\u200C\u200D\uFEFF]/g, '') // nbsp / zero-width chars
+    .replace(/\s+/g, '')
+    .replace(/[^\x20-\x7E]/g, '');          // drop anything still non-ASCII
+}
+
+async function tune(){
+  const apiKey = sanitizeKey(document.getElementById('apiKeyInput').value);
+  if(!apiKey){
+    document.getElementById('apiKeyInput').focus();
+    document.getElementById('apiKeyInput').style.borderColor = 'var(--brick)';
+    return;
+  }
+
+  showStage('loading');
+  dialShell.classList.add('hidden');
+  footerBar.classList.add('hidden');
+  resultsEl.classList.add('hidden');
+  resultsEl.innerHTML = "";
+
+  let i = 0;
+  loadingInterval = setInterval(()=>{
+    i = (i+1) % loadingLines.length;
+    loadingTxt.textContent = loadingLines[i];
+  }, 1400);
+
+  try{
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 3000,
+        system: SYSTEM_PROMPT,
+        messages: [
+          { role: "user", content: "Search tunesmate.com's blog now and return the JSON array of tracks." }
+        ],
+        tools: [ { type: "web_search_20250305", name: "web_search" } ]
+      })
+    });
+
+    if(!resp.ok){
+      let detail = "";
+      try{ const errBody = await resp.json(); detail = errBody?.error?.message || ""; }catch(_e){}
+      throw new Error("API returned " + resp.status + (detail ? (": " + detail) : ""));
+    }
+    const data = await resp.json();
+
+    if(data.type === "error"){
+      throw new Error(data.error?.message || "API returned an error");
+    }
+    if(data.stop_reason === "max_tokens"){
+      console.warn("Response was cut off at max_tokens; JSON may be incomplete.");
+    }
+
+    const textBlocks = (data.content || []).filter(b => b.type === "text");
+    if(textBlocks.length === 0) throw new Error("No text in response (content: " + JSON.stringify((data.content||[]).map(b=>b.type)) + ")");
+    const rawText = textBlocks[textBlocks.length - 1].text;
+
+    let cleaned = rawText.replace(/```json/gi, "").replace(/```/g, "").trim();
+    const startIdx = cleaned.indexOf('[');
+    if(startIdx === -1) throw new Error("No JSON array found in the model's response");
+    const candidate = cleaned.slice(startIdx);
+
+    let items;
+    try{
+      items = JSON.parse(candidate);
+    }catch(parseErr){
+      // likely truncated mid-array (hit max_tokens) — repair by cutting back
+      // to the last complete {...} object and re-closing the array.
+      const lastGoodEnd = candidate.lastIndexOf('},');
+      if(lastGoodEnd !== -1){
+        const repaired = candidate.slice(0, lastGoodEnd + 1) + ']';
+        try{
+          items = JSON.parse(repaired);
+        }catch(repairErr){
+          console.error("Raw model text was:", rawText);
+          throw new Error("Couldn't parse the playlist JSON, even after repair (" + parseErr.message + ")");
+        }
+      }else{
+        console.error("Raw model text was:", rawText);
+        throw new Error("Couldn't parse the playlist JSON (" + parseErr.message + ")");
+      }
+    }
+    if(!Array.isArray(items) || items.length === 0) throw new Error("Model returned no tracks");
+
+    allItems = items.filter(it => it && it.artist && it.song);
+    if(allItems.length === 0) throw new Error("Tracks were missing artist/song fields");
+    activeSegment = "All";
+    clearInterval(loadingInterval);
+    render();
+
+  }catch(err){
+    clearInterval(loadingInterval);
+    console.error("Tune-in failed:", err);
+    let msg = err.message || "couldn't read the blog";
+    if(err instanceof TypeError){
+      msg = "network/CORS error — this only works while viewing the artifact inside Claude, not as a locally opened file";
+    }
+    errorMsg.textContent = "Lost the signal — " + msg + ". Give it another spin.";
+    showStage('error');
+  }
+}
+
+function render(){
+  showStage(null);
+
+  dialStrip.innerHTML = "";
+  dialStrip.appendChild(makeFreqBtn(88.1, "Daily Eighties Flashback"));
+  dialShell.classList.remove('hidden');
+
+  renderTracks();
+  footerBar.classList.remove('hidden');
+}
+
+function makeFreqBtn(freq, label){
+  const btn = document.createElement('div');
+  btn.className = 'freq-btn active';
+  btn.innerHTML = '<span class="freq-num">' + freq.toFixed(1) + '</span><span class="freq-name">' + escapeHtml(label) + '</span>';
+  return btn;
+}
+
+let currentPlayerId = null;
+
+function renderTracks(){
+  resultsEl.innerHTML = "";
+  resultsEl.classList.remove('hidden');
+  currentPlayerId = null;
+
+  const header = document.createElement('div');
+  header.className = 'station-header';
+  header.innerHTML = '<h2>Daily Eighties Flashback</h2><span class="station-freq">88.1 FM</span>';
+  resultsEl.appendChild(header);
+
+  let counter = 1;
+  allItems.forEach(it => {
+    const track = document.createElement('div');
+    track.className = 'track';
+    const num = String(counter++).padStart(3, '0');
+    track.innerHTML = `
+      <div class="track-num">TM-${num}</div>
+      <div>
+        <div class="track-title">${escapeHtml(it.artist)} — <em>${escapeHtml(it.song)}</em></div>
+        <div class="track-blurb">${escapeHtml(it.blurb || "")}</div>
+        <div class="links">
+          <button class="play-btn" id="playbtn-${num}">&#9654; Play</button>
+          <a class="pill" href="${searchUrl('spotify', it.artist, it.song)}" target="_blank" rel="noopener">Spotify</a>
+          <a class="pill" href="${searchUrl('apple', it.artist, it.song)}" target="_blank" rel="noopener">Apple Music</a>
+          ${it.url ? '<a class="pill" href="'+ it.url +'" target="_blank" rel="noopener">Read post</a>' : ''}
+        </div>
+        <div class="player-slot hidden" id="player-${num}"></div>
+      </div>
+    `;
+    resultsEl.appendChild(track);
+
+    document.getElementById('playbtn-' + num).addEventListener('click', () => togglePlay(num, it.artist, it.song));
+  });
+}
+
+function togglePlay(trackId, artist, song){
+  const slot = document.getElementById('player-' + trackId);
+  const btn = document.getElementById('playbtn-' + trackId);
+  const isOpen = !slot.classList.contains('hidden');
+
+  if(currentPlayerId && currentPlayerId !== trackId){
+    const prevSlot = document.getElementById('player-' + currentPlayerId);
+    const prevBtn = document.getElementById('playbtn-' + currentPlayerId);
+    if(prevSlot){ prevSlot.classList.add('hidden'); prevSlot.innerHTML = ''; }
+    if(prevBtn){ prevBtn.innerHTML = '&#9654; Play'; prevBtn.classList.remove('playing'); }
+  }
+
+  if(isOpen){
+    slot.classList.add('hidden');
+    slot.innerHTML = '';
+    btn.innerHTML = '&#9654; Play';
+    btn.classList.remove('playing');
+    currentPlayerId = null;
+  }else{
+    const q = encodeURIComponent(artist + ' ' + song + ' audio');
+    slot.innerHTML = '<iframe width="100%" height="190" src="https://www.youtube.com/embed?listType=search&list=' + q + '&autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+    slot.classList.remove('hidden');
+    btn.innerHTML = '&#9616;&#9616; Playing';
+    btn.classList.add('playing');
+    currentPlayerId = trackId;
+  }
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+document.getElementById('tuneBtn').addEventListener('click', tune);
+document.getElementById('retryBtn').addEventListener('click', tune);
+document.getElementById('retuneBtn').addEventListener('click', tune);
+
+if(window.self !== window.top){
+  document.getElementById('frameBanner').classList.remove('hidden');
+}
+document.getElementById('openStandaloneBtn').addEventListener('click', () => {
+  window.open(window.location.href, '_blank');
+});
+</script>
+</body>
+</html>
